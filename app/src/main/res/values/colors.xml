@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_stroke">#E0E0E0</color>
+    <color name="symbol_color">#1A237E</color>
+    <color name="price_color">#000000</color>
+    <color name="text_secondary">#757575</color>
+
+    <color name="chip_open_bg">#E3F6EE</color>
+    <color name="chip_open_text">#0F9D58</color>
+
+    <color name="chip_close_bg">#FCE8E6</color>
+    <color name="chip_close_text">#DB4437</color>
+
+</resources>
