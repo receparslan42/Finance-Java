@@ -12,6 +12,17 @@ public class Equity {
     @SerializedName("chart")
     private final Chart chart = new Chart();
 
+    // Check if the response contains the data needed to display the equity
+    @SuppressWarnings("ConstantValue")
+    public boolean isValid() {
+        return chart != null
+                && chart.results != null
+                && chart.results.length > 0
+                && chart.results[0] != null
+                && chart.results[0].meta != null
+                && chart.results[0].meta.symbol != null;
+    }
+
     // Get the symbol of the equity
     public String getSymbol() {
         return chart.results[0].meta.symbol;
@@ -40,7 +51,16 @@ public class Equity {
 
     // Check if the market is open
     public boolean isOpen() {
-        return chart.results[0].meta.isOpen;
+        return isOpenAt(System.currentTimeMillis() / 1000);
+    }
+
+    // Check if the given time in seconds is within the regular trading session
+    boolean isOpenAt(long now) {
+        CurrentTradingPeriod period = chart.results[0].meta.currentTradingPeriod;
+        return period != null
+                && period.regular != null
+                && now >= period.regular.start
+                && now < period.regular.end;
     }
 
     // Nested classes for JSON parsing
@@ -72,7 +92,23 @@ public class Equity {
         @SerializedName("regularMarketTime")
         private long time; // Time in seconds
 
-        @SerializedName("hasPrePostMarketData")
-        private boolean isOpen; // Check if the market is open
+        @SerializedName("currentTradingPeriod")
+        private CurrentTradingPeriod currentTradingPeriod; // Trading sessions of the day
+    }
+
+    // Nested classes for JSON parsing
+    private static class CurrentTradingPeriod {
+        @SerializedName("regular")
+        private TradingPeriod regular; // Regular trading session
+    }
+
+    // Nested classes for JSON parsing
+    @SuppressWarnings("unused")
+    private static class TradingPeriod {
+        @SerializedName("start")
+        private long start; // Session start in seconds
+
+        @SerializedName("end")
+        private long end; // Session end in seconds
     }
 }

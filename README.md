@@ -12,13 +12,13 @@ A simple Android app that displays real-time equity information from Yahoo Finan
 
 - Fetches quote data from Yahoo Finance endpoints
 - Displays symbol, name, price, and last update time
-- Highlights market status with color-coded chips
+- Highlights market status with color-coded chips, based on the regular trading session
 - Efficient list rendering with RecyclerView and ViewBinding
-- Resilient UI that periodically checks network connectivity
+- Checks network connectivity while the screen is visible and shows a dialog when offline
 
 ## Tech Stack
 
-- Android SDK: compile/target SDK 36, min SDK 28
+- Android SDK: compile/target SDK 37, min SDK 28
 - Language: Java 11
 - UI: AppCompat, Material Components, ConstraintLayout, RecyclerView
 - Networking: Retrofit, OkHttp, Gson converter
@@ -36,8 +36,8 @@ A simple Android app that displays real-time equity information from Yahoo Finan
 ## Requirements
 
 - Android Studio (latest stable)
-- Android SDK Platform 36 installed
-- JDK 11 (Gradle config targets Java 11)
+- Android SDK Platform 37 installed
+- JDK 17 or newer to run Gradle (the app code targets Java 11)
 
 ## Build & Run
 
@@ -64,10 +64,10 @@ The debug APK is output to `app/build/outputs/apk/debug/`.
 ## Dependencies
 
 Version references from `gradle/libs.versions.toml`:
-- AppCompat `1.7.1`, Material `1.13.0`, Activity `1.11.0`, ConstraintLayout `2.2.1`
-- RecyclerView `1.4.0`, Selection `1.2.0`
+- AppCompat `1.8.0`, Material `1.14.0`, Activity `1.13.1`, ConstraintLayout `2.2.2`
+- RecyclerView `1.4.0`
 - Retrofit `3.0.0`, Gson Converter `3.0.0`, RxJava3 Adapter `3.0.0`
-- OkHttp `5.3.0`
+- OkHttp `5.5.1`
 - RxJava `3.1.12`, RxAndroid `3.0.2`
 - OpenCSV `5.12.0`
 - Testing: JUnit `4.13.2`, AndroidX Test JUnit `1.3.0`, Espresso `3.7.0`

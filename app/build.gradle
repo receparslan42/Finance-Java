@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace 'com.receparslan.finance'
-    compileSdkVersion 36
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.receparslan.finance"
         minSdk 28
-        targetSdk 36
+        targetSdk 37
         versionCode 1
         versionName "1.0"
 
@@ -40,7 +40,6 @@ dependencies {
     implementation libs.activity
     implementation libs.constraintlayout
     implementation libs.recyclerview
-    implementation libs.recyclerview.selection
     testImplementation libs.junit
     androidTestImplementation libs.ext.junit
     androidTestImplementation libs.espresso.core

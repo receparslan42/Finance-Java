@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -65,6 +66,16 @@ public class MainActivity extends AppCompatActivity {
     // CompositeDisposable object for RxJava
     CompositeDisposable compositeDisposable;
 
+    // Handler and task for checking the internet connection every 3 seconds
+    final Handler connectionHandler = new Handler(Looper.getMainLooper());
+    final Runnable connectionCheck = this::checkConnection;
+
+    // Dialog shown while there is no internet connection
+    AlertDialog noConnectionDialog;
+
+    // Whether the failure message was already shown for the current refresh
+    boolean failureMessageShown;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,8 +93,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
         compositeDisposable = new CompositeDisposable(); // Initialize CompositeDisposable
-
-        checkConnection(); // Check internet connection every 3 seconds
 
         // Reload button click listener for refreshing data
         binding.reloadButton.setOnClickListener(v -> setData());
@@ -119,6 +128,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        checkConnection(); // Check internet connection every 3 seconds while the screen is visible
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        connectionHandler.removeCallbacks(connectionCheck);
+        dismissNoConnectionDialog();
+    }
+
+    @Override
     protected void onDestroy() {
         super.onDestroy();
         compositeDisposable.clear();
@@ -131,6 +153,8 @@ public class MainActivity extends AppCompatActivity {
             compositeDisposable.clear();
         else
             compositeDisposable = new CompositeDisposable();
+
+        failureMessageShown = false;
 
         // Clear previous data in equityArrayList and notify adapter
         int previousSize = equityArrayList.size();
@@ -145,39 +169,57 @@ public class MainActivity extends AppCompatActivity {
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .subscribe(result -> {
+                        // Skip responses without equity data
+                        if (!result.isValid()) {
+                            Log.w("Empty API Response", "No data for " + symbol);
+                            return;
+                        }
+
                         equityArrayList.add(result);
                         equityArrayList.sort(Comparator.comparing(Equity::getSymbol));
 
                         // Notify adapter about the new item inserted
                         int insertedIndex = equityArrayList.indexOf(result);
                         Objects.requireNonNull(recyclerView.getAdapter()).notifyItemInserted(insertedIndex);
-                    }, throwable -> Log.e("Error Because of API", "getEquity failed for " + symbol, throwable)));
+                    }, throwable -> {
+                        Log.e("Error Because of API", "getEquity failed for " + symbol, throwable);
+                        showFailureMessage();
+                    }));
         }
+    }
+
+    // Show a single message per refresh, no matter how many requests fail
+    private void showFailureMessage() {
+        if (failureMessageShown)
+            return;
+
+        failureMessageShown = true;
+        Toast.makeText(this, R.string.load_failed, Toast.LENGTH_LONG).show();
     }
 
     // Method to check the internet connection
     private void checkConnection() {
-        Handler handler = new Handler(Looper.getMainLooper());
-        Runnable runnable = new Runnable() {
-            @Override
-            public void run() {
-                ConnectivityManager connectivityManager = (ConnectivityManager) binding.getRoot().getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
-                NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
+        ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
 
-                if (capabilities == null || !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
-                    AlertDialog.Builder builder = new AlertDialog.Builder(MainActivity.this);
-                    builder.setTitle("No Internet Connection");
-                    builder.setMessage("Please check your internet connection and try again.");
-                    builder.setPositiveButton("OK", (dialogInterface, i) -> {
-                        dialogInterface.dismiss();
-                        finish();
-                    });
-                    if (!isFinishing())
-                        builder.show();
-                }
-                handler.postDelayed(this, 3000);
-            }
-        };
-        handler.post(runnable);
+        if (capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
+            dismissNoConnectionDialog();
+        else if (noConnectionDialog == null && !isFinishing())
+            noConnectionDialog = new AlertDialog.Builder(this)
+                    .setTitle("No Internet Connection")
+                    .setMessage("Please check your internet connection and try again.")
+                    .setCancelable(false)
+                    .setPositiveButton("OK", (dialogInterface, i) -> finish())
+                    .show();
+
+        connectionHandler.postDelayed(connectionCheck, 3000);
+    }
+
+    // Close the connection dialog if it is showing
+    private void dismissNoConnectionDialog() {
+        if (noConnectionDialog != null) {
+            noConnectionDialog.dismiss();
+            noConnectionDialog = null;
+        }
     }
 }

@@ -12,6 +12,7 @@ import com.receparslan.finance.databinding.RecyclerRowBinding;
 import com.receparslan.finance.model.Equity;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerAdapter.ViewHolder> {
 
@@ -34,7 +35,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerAdapter.ViewHo
 
         holder.binding.symbolTextView.setText(eq.getSymbol().replace(".IS", ""));
         holder.binding.nameTextView.setText(eq.getLongName() != null ? eq.getLongName() : eq.getShortName());
-        holder.binding.priceTextView.setText(String.format("%s ₺", eq.getPrice()));
+        holder.binding.priceTextView.setText(String.format(Locale.getDefault(), "%.2f ₺", eq.getPrice()));
         holder.binding.timeTextView.setText(eq.getTime());
 
         if (eq.isOpen()) {
